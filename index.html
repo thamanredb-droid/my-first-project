@@ -6,133 +6,416 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StudyMate AI</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:#10111b;color:#f5f5ff;
- min-height:100vh;display:flex
+:root {
+  --bg:#f5f6fc; --panel:#fff; --text:#20213a;
+  --muted:#85879d; --primary:#7057e8; --soft:#eeeaff;
+  --border:#e8e8f1;
 }
-.sidebar{
- width:240px;background:#171827;padding:25px 18px;
- border-right:1px solid #303147
+body.dark {
+  --bg:#111321; --panel:#1c2032; --text:#f5f5ff;
+  --muted:#a3a6bc; --soft:#302b50; --border:#34384b;
 }
-.logo{font-size:23px;font-weight:bold;margin-bottom:40px}
-.logo span{color:#9b87ff}
-.nav{padding:13px;border-radius:10px;color:#aaa;margin:8px 0}
-.nav.active{background:#30294f;color:white}
-main{flex:1;padding:30px;max-width:1100px;margin:auto;width:100%}
-h1{font-size:32px;margin-bottom:8px}
-.sub{color:#a6a6ba;margin-bottom:30px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.card{
- background:#1c1e30;border:1px solid #34364b;
- padding:18px;border-radius:14px;cursor:pointer
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Arial,sans-serif;transition:.2s;
 }
-.card:hover{border-color:#927cff}
-.card strong{display:block;margin-top:12px}
-.chat{
- margin-top:25px;background:#1c1e30;border:1px solid #34364b;
- border-radius:18px;min-height:390px;display:flex;
- flex-direction:column;overflow:hidden
+button,input,textarea,select {font:inherit}
+button {cursor:pointer}
+.layout {display:flex;min-height:100vh}
+.sidebar {
+  width:235px;background:var(--panel);border-right:1px solid var(--border);
+  padding:25px 15px;flex-shrink:0;
 }
-.chathead{padding:18px;border-bottom:1px solid #34364b}
-#messages{padding:20px;flex:1;overflow-y:auto;min-height:260px}
-.message{
- padding:13px 16px;border-radius:13px;margin-bottom:12px;
- max-width:85%;line-height:1.5;white-space:pre-wrap
+.brand {font-size:21px;font-weight:800;margin:0 8px 35px}
+.brand span {color:var(--primary)}
+.nav-label {font-size:11px;color:var(--muted);margin:20px 10px 10px}
+.nav button {
+  display:flex;width:100%;gap:12px;align-items:center;
+  padding:13px;border:0;background:transparent;color:var(--muted);
+  border-radius:10px;text-align:left;margin:4px 0;
 }
-.ai{background:#30334b}
-.user{background:#6651c9;margin-left:auto}
-form{display:flex;gap:10px;padding:15px}
-input{
- flex:1;min-width:0;background:#10111b;color:white;
- border:1px solid #45465e;border-radius:12px;padding:15px
+.nav button.active,.nav button:hover {
+  background:var(--soft);color:var(--primary);font-weight:700;
 }
-button{
- background:#8068ed;color:white;border:0;
- padding:13px 19px;border-radius:11px;cursor:pointer
+main {flex:1;min-width:0;padding:30px}
+.top {display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.top h1 {font-size:25px;margin:0}
+.small {color:var(--muted);font-size:13px;margin-top:6px}
+.card {
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:17px;padding:22px;margin-bottom:18px;
 }
-select{
- background:#282941;color:white;padding:10px;
- border:1px solid #45465e;border-radius:9px
+.hero {
+  padding:30px;background:linear-gradient(120deg,#7057e8,#a18af8);
+  color:white;border-radius:20px;margin-bottom:22px;
 }
-.note{font-size:12px;color:#9292a8;text-align:center;padding:0 12px 14px}
-@media(max-width:650px){
- .sidebar{display:none}main{padding:18px}
- .cards{grid-template-columns:repeat(2,1fr)}
+.hero h2 {font-size:28px;margin:0 0 10px}
+.hero p {opacity:.9}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stat strong {font-size:27px;display:block;margin-top:12px}
+.muted {color:var(--muted)}
+.section {display:none}
+.section.active {display:block}
+.btn {
+  background:var(--primary);color:white;border:0;
+  border-radius:10px;padding:12px 17px;font-weight:700;
+}
+.btn.secondary {background:var(--soft);color:var(--primary)}
+.subjects {display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.subject {
+  padding:10px 15px;border:1px solid var(--border);
+  border-radius:10px;background:var(--panel);color:var(--text);
+}
+.subject.selected {border-color:var(--primary);background:var(--soft);color:var(--primary)}
+.chatbox {
+  height:350px;overflow-y:auto;background:var(--bg);
+  padding:15px;border-radius:12px;margin:15px 0;
+}
+.msg {padding:12px 15px;border-radius:12px;margin:9px 0;max-width:85%;white-space:pre-wrap;line-height:1.5}
+.msg.ai {background:var(--soft)}
+.msg.user {background:var(--primary);color:white;margin-left:auto}
+.chat-input {display:flex;gap:10px}
+input,textarea,select {
+  background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;padding:13px;
+  width:100%;outline-color:var(--primary);
+}
+textarea {min-height:100px;resize:vertical}
+.option {
+  display:block;padding:13px;border:1px solid var(--border);
+  border-radius:10px;margin:9px 0;cursor:pointer;
+}
+.option:hover {border-color:var(--primary)}
+.feature {cursor:pointer;transition:.2s}
+.feature:hover {transform:translateY(-3px);border-color:var(--primary)}
+.feature h3 {margin-top:5px}
+.answer {margin-top:15px;font-weight:700}
+#timer {font-size:48px;font-weight:800;margin:20px 0}
+footer {text-align:center;color:var(--muted);font-size:12px;margin-top:35px}
+@media(max-width:750px) {
+ .layout {display:block}
+ .sidebar {width:100%;padding:12px;border-right:0;border-bottom:1px solid var(--border)}
+ .brand {margin:5px 8px 12px}
+ .nav {display:flex;overflow-x:auto;gap:4px}
+ .nav button {width:auto;white-space:nowrap;padding:10px}
+ .nav-label {display:none}
+ main {padding:17px}
+ .grid {grid-template-columns:1fr}
+ .top h1 {font-size:21px}
 }
 </style>
 </head>
 <body>
+<div class="layout">
 <aside class="sidebar">
- <div class="logo">📚 StudyMate <span>AI</span></div>
- <div class="nav active">✦ Dashboard</div>
- <div class="nav">💬 AI Tutor</div>
- <div class="nav">📝 Practice</div>
- <div class="nav">📖 Study Tools</div>
- <div class="nav">⚙ Settings</div>
+  <div class="brand">📚 StudyMate <span>AI</span></div>
+  <div class="nav-label">MENU</div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">🏠 Dashboard</button>
+    <button data-page="tutor">🤖 AI Tutor</button>
+    <button data-page="practice">✍️ Practice</button>
+    <button data-page="tools">🧰 Study Tools</button>
+    <button data-page="settings">⚙️ Settings</button>
+  </nav>
+  <div class="card" style="margin-top:30px;padding:15px">
+    <b>Keep learning!</b>
+    <p class="small">Small steps lead to big results.</p>
+  </div>
 </aside>
 
 <main>
- <h1>Welcome to StudyMate AI 👋</h1>
- <p class="sub">Your personal learning companion. What shall we study today?</p>
-
- <div class="cards">
-  <div class="card" onclick="choose('Mathematics')">📐<strong>Mathematics</strong></div>
-  <div class="card" onclick="choose('Physics')">⚛️<strong>Physics</strong></div>
-  <div class="card" onclick="choose('Chemistry')">🧪<strong>Chemistry</strong></div>
-  <div class="card" onclick="choose('English')">📚<strong>English</strong></div>
- </div>
-
- <section class="chat">
-  <div class="chathead">
-   <strong>✦ StudyMate AI Tutor</strong>
-   <select id="subject">
-    <option>General</option>
-    <option>Mathematics</option>
-    <option>Physics</option>
-    <option>Chemistry</option>
-    <option>English</option>
-   </select>
+<div class="top">
+  <div>
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="small">Your personal learning space</div>
   </div>
-  <div id="messages" aria-live="polite">
-   <div class="message ai">Hello! Welcome to StudyMate AI. 🎓
+  <button class="btn secondary" id="themeButton">🌙 Theme</button>
+</div>
 
-Choose a subject or ask me a study question. I'm currently running in demo mode.</div>
+<section id="dashboard" class="section active">
+  <div class="hero">
+    <h2>Welcome to StudyMate AI 👋</h2>
+    <p>Your learning journey starts here. What would you like to study today?</p>
+    <button class="btn" style="background:white;color:#7057e8" onclick="showPage('tutor')">Start learning →</button>
   </div>
-  <form id="form">
-   <input id="question" placeholder="Ask your study question..." required>
-   <button type="submit">Send ➤</button>
-  </form>
-  <div class="note">Demo version · Real AI integration is coming soon.</div>
- </section>
+  <div class="grid">
+    <div class="card stat">📖<div class="muted">Subjects</div><strong>4</strong><div class="small">Ready to explore</div></div>
+    <div class="card stat">🎯<div class="muted">Quizzes completed</div><strong id="quizCount">0</strong><div class="small">Keep practicing</div></div>
+    <div class="card stat">📝<div class="muted">Saved notes</div><strong id="noteCount">0</strong><div class="small">Your study library</div></div>
+  </div>
+  <h2>Quick access</h2>
+  <div class="grid">
+    <div class="card feature" onclick="showPage('tutor')"><h3>🤖 AI Tutor</h3><p class="muted">Ask questions and explore concepts.</p></div>
+    <div class="card feature" onclick="showPage('practice')"><h3>✍️ Practice</h3><p class="muted">Test your knowledge with quizzes.</p></div>
+    <div class="card feature" onclick="showPage('tools')"><h3>🧰 Study Tools</h3><p class="muted">Notes, flashcards and focus timer.</p></div>
+  </div>
+</section>
+
+<section id="tutor" class="section">
+  <div class="card">
+    <h2>🤖 Your Study Tutor</h2>
+    <p class="muted">Choose a subject and ask a question.</p>
+    <div class="subjects" id="subjects">
+      <button class="subject selected">Mathematics</button>
+      <button class="subject">Physics</button>
+      <button class="subject">Chemistry</button>
+      <button class="subject">English</button>
+    </div>
+    <div class="chatbox" id="chat">
+      <div class="msg ai">Hello! Welcome to StudyMate AI. 📚<br>Choose a subject or ask a study question to get started.</div>
+    </div>
+    <form class="chat-input" id="chatForm">
+      <input id="question" placeholder="Ask a study question..." required>
+      <button class="btn">Send</button>
+    </form>
+    <p class="small">Demo mode: responses are generated locally. Real AI integration is not yet connected.</p>
+  </div>
+</section>
+
+<section id="practice" class="section">
+  <div class="card">
+    <h2>✍️ Practice Quiz</h2>
+    <p class="muted">Test your knowledge with a short quiz.</p>
+    <label>Choose subject</label>
+    <select id="quizSubject">
+      <option>Mathematics</option><option>Physics</option>
+      <option>Chemistry</option><option>English</option>
+    </select>
+    <div id="quizArea">
+      <h3>Ready to begin?</h3>
+      <p class="muted">Answer five questions and see your score.</p>
+      <button class="btn" id="startQuiz">Start quiz</button>
+    </div>
+  </div>
+</section>
+
+<section id="tools" class="section">
+  <h2>🧰 Study Tools</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>📝 My Notes</h3>
+      <textarea id="notes" placeholder="Write your study notes here..."></textarea>
+      <button class="btn" id="saveNotes" style="margin-top:12px">Save notes</button>
+      <p class="small" id="noteStatus"></p>
+    </div>
+    <div class="card">
+      <h3>🃏 Flashcards</h3>
+      <input id="flashQuestion" placeholder="Question or term">
+      <input id="flashAnswer" placeholder="Answer" style="margin-top:10px">
+      <button class="btn" id="addFlash" style="margin-top:10px">Add flashcard</button>
+      <div id="flashArea" class="small" style="margin-top:15px">No flashcards yet.</div>
+      <button class="btn secondary" id="flipFlash" style="margin-top:10px">Show answer</button>
+    </div>
+    <div class="card">
+      <h3>⏱️ Focus Timer</h3>
+      <div id="timer">25:00</div>
+      <button class="btn" id="startTimer">Start</button>
+      <button class="btn secondary" id="resetTimer">Reset</button>
+      <p class="small">A 25-minute focus session.</p>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="section">
+  <div class="card">
+    <h2>⚙️ Settings</h2>
+    <h3>Appearance</h3>
+    <p class="muted">Choose how StudyMate AI looks.</p>
+    <button class="btn" id="settingsTheme">Toggle light/dark theme</button>
+    <hr style="border-color:var(--border);margin:25px 0">
+    <h3>About StudyMate AI</h3>
+    <p class="muted">A student-focused learning application built with HTML, CSS and JavaScript.</p>
+    <p class="small">Version 2.0 · Early development</p>
+    <p class="small">This version stores notes and preferences in this browser.</p>
+  </div>
+</section>
+
+<footer>StudyMate AI · Learn something new every day ✨</footer>
 </main>
+</div>
 
 <script>
-function choose(subject){
- document.getElementById('subject').value=subject;
- document.getElementById('question').focus();
+const pages = {
+ dashboard:"Dashboard", tutor:"AI Tutor",
+ practice:"Practice", tools:"Study Tools", settings:"Settings"
+};
+
+function showPage(page) {
+ if(!pages[page]) return;
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>{
+   b.classList.toggle("active",b.dataset.page===page);
+ });
+ document.getElementById("pageTitle").textContent=pages[page];
+ window.scrollTo(0,0);
 }
-document.getElementById('form').addEventListener('submit',function(e){
- e.preventDefault();
- const input=document.getElementById('question');
- const messages=document.getElementById('messages');
- const question=input.value.trim();
- if(!question)return;
-
- const user=document.createElement('div');
- user.className='message user';
- user.textContent=question;
- messages.appendChild(user);
-
- const reply=document.createElement('div');
- reply.className='message ai';
- reply.textContent='Thanks for your question about '+document.getElementById('subject').value+'! This is currently a demonstration. Real AI-powered answers will be available after AI integration.';
- messages.appendChild(reply);
-
- input.value='';
- messages.scrollTop=messages.scrollHeight;
+document.querySelectorAll(".nav button").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
 });
+
+function toggleTheme() {
+ document.body.classList.toggle("dark");
+ localStorage.setItem("smTheme",document.body.classList.contains("dark")?"dark":"light");
+}
+if(localStorage.getItem("smTheme")==="dark") document.body.classList.add("dark");
+document.getElementById("themeButton").onclick=toggleTheme;
+document.getElementById("settingsTheme").onclick=toggleTheme;
+
+let subject="Mathematics";
+document.querySelectorAll(".subject").forEach(b=>{
+ b.onclick=()=>{
+  subject=b.textContent;
+  document.querySelectorAll(".subject").forEach(x=>x.classList.remove("selected"));
+  b.classList.add("selected");
+ };
+});
+
+const chat=document.getElementById("chat");
+function addMessage(text,who) {
+ const div=document.createElement("div");
+ div.className="msg "+who;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById("chatForm").onsubmit=e=>{
+ e.preventDefault();
+ const q=document.getElementById("question");
+ const value=q.value.trim();
+ if(!value)return;
+ addMessage(value,"user");
+ q.value="";
+ const low=value.toLowerCase();
+ let answer="I'm currently running in demo mode. I can demonstrate the chat interface, but I don't have access to a live AI model yet. Real AI answers will require a secure AI connection.";
+ if(low.includes("hello")||low.includes("hi")||low.includes("hey"))
+  answer="Hello! 👋 Welcome to StudyMate AI. What would you like to learn today?";
+ else if(low.includes("what is")||low.includes("explain"))
+  answer="Great question about "+subject+"! In the full AI version, I'll explain this concept step by step, give examples and check your understanding. Live AI integration is still being developed.";
+ else if(low.includes("quiz"))
+  answer="Ready to practice? Open the Practice section to take an interactive quiz!";
+ addMessage(answer,"ai");
+};
+
+const questions={
+ Mathematics:[
+  ["What is the derivative of x²?","2x",["x","2x","x²","2"]],
+  ["What is the integral of 1?","x + C",["1 + C","x + C","0","x² + C"]],
+  ["What is 5 × 6?","30",["11","25","30","35"]],
+  ["What is the value of sin 90°?","1",["0","1","-1","1/2"]],
+  ["What is the slope of y = 3x + 2?","3",["2","3","5","1"]]
+ ],
+ Physics:[
+  ["What is the SI unit of force?","Newton",["Joule","Newton","Watt","Pascal"]],
+  ["What is the speed of light approximately?","3 × 10⁸ m/s",["300 m/s","3 × 10⁸ m/s","1500 m/s","1000 m/s"]],
+  ["Which quantity is measured in amperes?","Electric current",["Voltage","Resistance","Electric current","Power"]],
+  ["What is the SI unit of energy?","Joule",["Newton","Joule","Watt","Volt"]],
+  ["Which lens converges parallel rays?","Convex lens",["Concave lens","Convex lens","Plane glass","None"]]
+ ],
+ Chemistry:[
+  ["What is the chemical symbol for oxygen?","O",["Ox","O","Oy","Og"]],
+  ["What is the pH of neutral water at 25°C?","7",["0","5","7","14"]],
+  ["What is the formula of water?","H₂O",["CO₂","H₂O","O₂","NaCl"]],
+  ["Which particle has a negative charge?","Electron",["Proton","Neutron","Electron","Nucleus"]],
+  ["What is the atomic number of carbon?","6",["4","6","8","12"]]
+ ],
+ English:[
+  ["Choose the correct spelling.","Necessary",["Neccessary","Necessary","Necesary","Neccesary"]],
+  ["What is the plural of child?","Children",["Childs","Childes","Children","Childrens"]],
+  ["Which is a noun?","Happiness",["Quickly","Happiness","Beautiful","Run"]],
+  ["Choose the correct sentence.","She goes to school.",["She go to school.","She going school.","She goes to school.","She gone school."]],
+  ["What is the opposite of ancient?","Modern",["Old","Modern","Historic","Past"]]
+ ]
+};
+let quiz=[],index=0,score=0,answered=false;
+document.getElementById("startQuiz").onclick=()=>{
+ quiz=questions[document.getElementById("quizSubject").value];
+ index=0;score=0;renderQuestion();
+};
+function renderQuestion(){
+ const area=document.getElementById("quizArea");
+ if(index>=quiz.length){
+  area.innerHTML=`<h2>Quiz complete! 🎉</h2><h3>Your score: ${score}/${quiz.length}</h3><p>${score===5?"Excellent work!": "Keep practicing. You can improve!"}</p><button class="btn" onclick="document.getElementById('startQuiz').click()">Try again</button>`;
+  document.getElementById("quizCount").textContent=Number(localStorage.getItem("smQuizzes")||0)+1;
+  localStorage.setItem("smQuizzes",document.getElementById("quizCount").textContent);
+  return;
+ }
+ answered=false;
+ const [q,a,opts]=quiz[index];
+ area.innerHTML=`<p class="muted">Question ${index+1} of ${quiz.length}</p><h3>${q}</h3><div id="options"></div><div id="feedback" class="answer"></div>`;
+ const box=document.getElementById("options");
+ opts.forEach(opt=>{
+  const b=document.createElement("button");
+  b.className="option";b.style.width="100%";b.style.background="var(--panel)";b.style.color="var(--text)";b.textContent=opt;
+  b.onclick=()=>{
+   if(answered)return;
+   answered=true;
+   if(opt===a){score++;document.getElementById("feedback").textContent="Correct! ✓";}
+   else document.getElementById("feedback").textContent="Not quite. Correct answer: "+a;
+   const next=document.createElement("button");
+   next.className="btn";next.style.marginTop="15px";
+   next.textContent=index===quiz.length-1?"See results":"Next question →";
+   next.onclick=()=>{index++;renderQuestion()};
+   area.appendChild(next);
+  };
+  box.appendChild(b);
+ });
+}
+
+let notes=localStorage.getItem("smNotes")||"";
+document.getElementById("notes").value=notes;
+function updateCounts(){
+ document.getElementById("noteCount").textContent=notes.trim()?1:0;
+ document.getElementById("quizCount").textContent=localStorage.getItem("smQuizzes")||0;
+}
+updateCounts();
+document.getElementById("saveNotes").onclick=()=>{
+ notes=document.getElementById("notes").value;
+ localStorage.setItem("smNotes",notes);
+ document.getElementById("noteStatus").textContent="Notes saved on this device ✓";
+ updateCounts();
+};
+
+let cards=JSON.parse(localStorage.getItem("smCards")||"[]");
+let cardIndex=0,showAnswer=false;
+function renderCards(){
+ document.getElementById("flashArea").textContent=cards.length?cards[cardIndex].q:"No flashcards yet.";
+}
+document.getElementById("addFlash").onclick=()=>{
+ const q=document.getElementById("flashQuestion").value.trim();
+ const a=document.getElementById("flashAnswer").value.trim();
+ if(!q||!a)return alert("Enter both a question and answer.");
+ cards.push({q,a});localStorage.setItem("smCards",JSON.stringify(cards));
+ cardIndex=cards.length-1;showAnswer=false;
+ document.getElementById("flashQuestion").value="";
+ document.getElementById("flashAnswer").value="";
+ renderCards();
+};
+document.getElementById("flipFlash").onclick=()=>{
+ if(!cards.length)return;
+ showAnswer=!showAnswer;
+ document.getElementById("flashArea").textContent=showAnswer?cards[cardIndex].a:cards[cardIndex].q;
+};
+
+let seconds=1500,timer=null;
+function drawTimer(){
+ document.getElementById("timer").textContent=
+ String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+}
+drawTimer();
+document.getElementById("startTimer").onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;document.getElementById("startTimer").textContent="Start";return;}
+ document.getElementById("startTimer").textContent="Pause";
+ timer=setInterval(()=>{
+  if(seconds>0){seconds--;drawTimer();}
+  else{clearInterval(timer);timer=null;alert("Focus session complete! Take a break.");document.getElementById("startTimer").textContent="Start";}
+ },1000);
+};
+document.getElementById("resetTimer").onclick=()=>{
+ clearInterval(timer);timer=null;seconds=1500;drawTimer();
+ document.getElementById("startTimer").textContent="Start";
+};
 </script>
 </body>
 </html>
