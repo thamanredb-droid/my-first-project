@@ -1,39 +1,24 @@
-# my-first-project
-My first open-source learning project
+# StudyMate AI v4
 
-# StudyMate AI 📚
+This is a starter prototype, not a finished all-curriculum product.
 
-An educational web application designed to explore how artificial intelligence can support students in learning and revision.
+## Files
+- `index.html`: frontend interface
+- `server.js`: Node/Express backend
+- `package.json`: backend dependency and start script
+- `README.md`: setup notes
 
-## About the Project
+## Run locally
+1. Install Node.js.
+2. Open a terminal in this folder.
+3. Run `npm install`.
+4. Set `OPENAI_API_KEY` as a server environment variable.
+5. Run `npm start` and open `http://localhost:3000`.
 
-StudyMate AI is a beginner-built open-source project focused on making digital learning more interactive and accessible.
+Never put an API key in `index.html` or commit it to GitHub.
 
-## Current Features
+## Hosting
+GitHub Pages hosts static files only. It cannot run `server.js`. Deploy the backend to a Node-compatible host and configure the frontend API URL for that deployment before using live AI chat.
 
-- Simple chat interface
-- Student-friendly design
-- Message input and send functionality
-- Demonstration responses
-
-## Technology Stack
-
-- HTML
-- CSS
-- JavaScript
-
-## Future Development
-
-- Real AI-powered conversations
-- Subject-specific learning assistance
-- Practice quizzes
-- Personalized explanations
-- Revision support
-
-## Project Status
-
-Early development. The current version is a front-end demonstration and does not yet connect to a real AI model.
-
-## Goal
-
-Explore how AI can help students understand concepts, practice questions, and improve their learning experience.
+## Current limitations
+The curriculum selectors are starter controls, not a verified complete chapter catalogue. Practice does not yet include a vetted question bank. Flashcards are a basic prototype. Library history is saved in the current browser only, not synced across devices or accounts.
