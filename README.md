@@ -1,24 +1,34 @@
-# StudyMate AI v4
+# StudyMate AI v4 prototype
 
-This is a starter prototype, not a finished all-curriculum product.
+## What's included
+- Separate **AI** general chat and **AI Tutor** structured learning.
+- Tutor selectors for country, curriculum, grade, subject, chapter, topic and learning approach.
+- Grade-aware practice selection that refuses to show unrelated questions when a verified question set is unavailable.
+- My Library stores AI and AI Tutor conversation history in browser local storage.
+- Flashcard center selects a previous chat and asks the AI backend to generate revision cards.
+- Focus timer accepts 1–1440 minutes (up to 24 hours).
+- Learner profile and dark theme.
 
-## Files
-- `index.html`: frontend interface
-- `server.js`: Node/Express backend
-- `package.json`: backend dependency and start script
-- `README.md`: setup notes
+## Important limitations
+This is a working prototype, not a globally complete curriculum database. The chapter catalogue in `index.html` is deliberately a small demonstration sample for selected CBSE/ICSE grades. It is NOT a complete official syllabus and must be checked against current official board documents before use in teaching or assessment.
+
+A billion training inputs are not a sensible requirement for an app database. StudyMate should use a capable AI model plus a curated, searchable, source-cited knowledge library (retrieval-augmented generation), with regular updates for current affairs. Accuracy cannot be guaranteed at 100%; the product should show sources and uncertainty.
+
+File upload has been removed from the tutor flow as requested. Conversation history and profile are currently stored only in the same browser/device. Production needs authentication and a secure database.
 
 ## Run locally
 1. Install Node.js.
-2. Open a terminal in this folder.
-3. Run `npm install`.
-4. Set `OPENAI_API_KEY` as a server environment variable.
-5. Run `npm start` and open `http://localhost:3000`.
+2. In this folder run `npm install`.
+3. Set `OPENAI_API_KEY` as an environment variable (never paste it into frontend code).
+4. Optionally set `OPENAI_MODEL` to a model available to your account.
+5. Run `npm start`.
+6. Open `http://localhost:3000`.
 
-Never put an API key in `index.html` or commit it to GitHub.
+The static frontend can be hosted on GitHub Pages, but GitHub Pages cannot run `server.js`. For live AI, deploy the backend to a server host and update the frontend fetch URL from `/api/chat` to your backend URL, with CORS and rate limits configured. Do not publish API keys.
 
-## Hosting
-GitHub Pages hosts static files only. It cannot run `server.js`. Deploy the backend to a Node-compatible host and configure the frontend API URL for that deployment before using live AI chat.
-
-## Current limitations
-The curriculum selectors are starter controls, not a verified complete chapter catalogue. Practice does not yet include a vetted question bank. Flashcards are a basic prototype. Library history is saved in the current browser only, not synced across devices or accounts.
+## Next engineering milestones
+1. Import and version official curricula per board, country, grade, subject and academic year.
+2. Add a document ingestion pipeline for licensed/public official documents, chunking, embeddings, source metadata and retrieval.
+3. Add verified question banks and chapter/topic mapping; never generate grade/board-specific questions without a verified syllabus context.
+4. Add database-backed accounts, chat history, flashcards and privacy controls.
+5. Add a dated news/current-affairs source pipeline and cite publication dates and publishers.

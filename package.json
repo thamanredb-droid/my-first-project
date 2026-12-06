@@ -1,8 +1,12 @@
 {
-  "name": "studymate-ai-v4",
+  "name": "studymate-ai",
   "version": "4.0.0",
   "private": true,
-  "description": "StudyMate AI learning prototype",
-  "scripts": {"start": "node server.js"},
-  "dependencies": {"express": "^4.21.2"}
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "openai": "^4.77.0"
+  }
 }

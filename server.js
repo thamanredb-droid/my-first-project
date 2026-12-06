@@ -1,23 +1,30 @@
+// Secure StudyMate AI backend starter.
+// Install: npm install
+// Run: OPENAI_API_KEY=your_key npm start
+// Keep the API key in the server environment. NEVER put it in index.html.
 const express = require("express");
 const path = require("path");
+const OpenAI = require("openai");
 const app = express();
 app.use(express.json({limit:"1mb"}));
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname)));
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 app.post("/api/chat", async (req,res) => {
-  const message = String(req.body?.message || "").trim();
-  if (!message) return res.status(400).json({error:"Please enter a question."});
-  if (!process.env.OPENAI_API_KEY) return res.status(503).json({error:"AI is not connected. Set OPENAI_API_KEY on the server host; never put it in index.html."});
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method:"POST",
-      headers:{"Authorization":`Bearer ${process.env.OPENAI_API_KEY}`,"Content-Type":"application/json"},
-      body:JSON.stringify({model:process.env.OPENAI_MODEL || "gpt-4.1-mini",input:message})
+    if (!process.env.OPENAI_API_KEY) return res.status(503).json({error:"AI backend is not configured"});
+    const {question, context={}} = req.body || {};
+    if (!question || typeof question !== "string") return res.status(400).json({error:"A question is required"});
+    const system = `You are StudyMate AI, a supportive educational assistant. Be clear, age-appropriate, accurate, and explain step by step when useful. Never claim you checked an official syllabus or source unless the application supplied that source. If curriculum context is supplied, follow it; if uncertain, say so and ask for the student's textbook or official source. Distinguish general knowledge from curriculum-verified content. For flashcards mode, return only a valid JSON array of objects with question and answer keys.`;
+    const result = await client.responses.create({
+      model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+      instructions: system + "\nSession context: " + JSON.stringify(context),
+      input: question
     });
-    const data = await response.json();
-    if (!response.ok) return res.status(response.status).json({error:data.error?.message || "AI request failed."});
-    const reply = (data.output || []).flatMap(x=>x.content || []).filter(x=>x.type==="output_text").map(x=>x.text).join("\n");
-    res.json({reply:reply || "The AI returned no text."});
-  } catch (e) { res.status(500).json({error:"Could not reach the AI service."}); }
+    res.json({answer: result.output_text || "I couldn't produce a response. Please try again."});
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({error:"The AI service could not complete the request."});
+  }
 });
 const port = process.env.PORT || 3000;
-app.listen(port,()=>console.log(`StudyMate AI running on port ${port}`));
+app.listen(port,()=>console.log(`StudyMate running at http://localhost:${port}`));
