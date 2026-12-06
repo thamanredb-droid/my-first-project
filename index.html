@@ -2,101 +2,137 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyMate AI</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #10111c;
-      color: white;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-    .app {
-      width: 100%;
-      max-width: 650px;
-      height: 80vh;
-      background: #1b1d2c;
-      border: 1px solid #34364c;
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    header { padding: 22px; border-bottom: 1px solid #34364c; }
-    header h2 { margin: 0 0 6px; }
-    header p { margin: 0; color: #aaa; font-size: 13px; }
-    #chat { flex: 1; overflow-y: auto; padding: 20px; }
-    .message {
-      padding: 13px 16px;
-      margin-bottom: 12px;
-      border-radius: 14px;
-      max-width: 85%;
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
-    .ai { background: #30334b; }
-    .user { background: #6955d9; margin-left: auto; }
-    form { display: flex; gap: 10px; padding: 16px; }
-    input {
-      flex: 1; min-width: 0; padding: 14px;
-      border: 1px solid #44465c; border-radius: 12px;
-      background: #10111c; color: white; font-size: 15px;
-    }
-    button {
-      border: 0; border-radius: 12px; padding: 0 20px;
-      background: #7965f0; color: white;
-      font-weight: bold; cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyMate AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#10111b;color:#f5f5ff;
+ min-height:100vh;display:flex
+}
+.sidebar{
+ width:240px;background:#171827;padding:25px 18px;
+ border-right:1px solid #303147
+}
+.logo{font-size:23px;font-weight:bold;margin-bottom:40px}
+.logo span{color:#9b87ff}
+.nav{padding:13px;border-radius:10px;color:#aaa;margin:8px 0}
+.nav.active{background:#30294f;color:white}
+main{flex:1;padding:30px;max-width:1100px;margin:auto;width:100%}
+h1{font-size:32px;margin-bottom:8px}
+.sub{color:#a6a6ba;margin-bottom:30px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{
+ background:#1c1e30;border:1px solid #34364b;
+ padding:18px;border-radius:14px;cursor:pointer
+}
+.card:hover{border-color:#927cff}
+.card strong{display:block;margin-top:12px}
+.chat{
+ margin-top:25px;background:#1c1e30;border:1px solid #34364b;
+ border-radius:18px;min-height:390px;display:flex;
+ flex-direction:column;overflow:hidden
+}
+.chathead{padding:18px;border-bottom:1px solid #34364b}
+#messages{padding:20px;flex:1;overflow-y:auto;min-height:260px}
+.message{
+ padding:13px 16px;border-radius:13px;margin-bottom:12px;
+ max-width:85%;line-height:1.5;white-space:pre-wrap
+}
+.ai{background:#30334b}
+.user{background:#6651c9;margin-left:auto}
+form{display:flex;gap:10px;padding:15px}
+input{
+ flex:1;min-width:0;background:#10111b;color:white;
+ border:1px solid #45465e;border-radius:12px;padding:15px
+}
+button{
+ background:#8068ed;color:white;border:0;
+ padding:13px 19px;border-radius:11px;cursor:pointer
+}
+select{
+ background:#282941;color:white;padding:10px;
+ border:1px solid #45465e;border-radius:9px
+}
+.note{font-size:12px;color:#9292a8;text-align:center;padding:0 12px 14px}
+@media(max-width:650px){
+ .sidebar{display:none}main{padding:18px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+}
+</style>
 </head>
 <body>
-  <main class="app">
-    <header>
-      <h2>📚 StudyMate AI</h2>
-      <p>Your personal study assistant</p>
-    </header>
-    <section id="chat" aria-live="polite">
-      <div class="message ai">
-        Hey! Welcome to StudyMate AI.
-        Ask me a question to get started!
-      </div>
-    </section>
-    <form id="form">
-      <input id="question" placeholder="Ask a study question..." required>
-      <button type="submit">Send</button>
-    </form>
-  </main>
-  <script>
-    const form = document.getElementById("form");
-    const input = document.getElementById("question");
-    const chat = document.getElementById("chat");
+<aside class="sidebar">
+ <div class="logo">📚 StudyMate <span>AI</span></div>
+ <div class="nav active">✦ Dashboard</div>
+ <div class="nav">💬 AI Tutor</div>
+ <div class="nav">📝 Practice</div>
+ <div class="nav">📖 Study Tools</div>
+ <div class="nav">⚙ Settings</div>
+</aside>
 
-    form.addEventListener("submit", function(event) {
-      event.preventDefault();
-      const question = input.value.trim();
-      if (!question) return;
+<main>
+ <h1>Welcome to StudyMate AI 👋</h1>
+ <p class="sub">Your personal learning companion. What shall we study today?</p>
 
-      const userMessage = document.createElement("div");
-      userMessage.className = "message user";
-      userMessage.textContent = question;
-      chat.appendChild(userMessage);
+ <div class="cards">
+  <div class="card" onclick="choose('Mathematics')">📐<strong>Mathematics</strong></div>
+  <div class="card" onclick="choose('Physics')">⚛️<strong>Physics</strong></div>
+  <div class="card" onclick="choose('Chemistry')">🧪<strong>Chemistry</strong></div>
+  <div class="card" onclick="choose('English')">📚<strong>English</strong></div>
+ </div>
 
-      const reply = document.createElement("div");
-      reply.className = "message ai";
-      reply.textContent =
-        "Thanks for your question! I'm currently a demo. " +
-        "A real AI model will be connected in our next step.";
-      chat.appendChild(reply);
+ <section class="chat">
+  <div class="chathead">
+   <strong>✦ StudyMate AI Tutor</strong>
+   <select id="subject">
+    <option>General</option>
+    <option>Mathematics</option>
+    <option>Physics</option>
+    <option>Chemistry</option>
+    <option>English</option>
+   </select>
+  </div>
+  <div id="messages" aria-live="polite">
+   <div class="message ai">Hello! Welcome to StudyMate AI. 🎓
 
-      input.value = "";
-      chat.scrollTop = chat.scrollHeight;
-    });
-  </script>
+Choose a subject or ask me a study question. I'm currently running in demo mode.</div>
+  </div>
+  <form id="form">
+   <input id="question" placeholder="Ask your study question..." required>
+   <button type="submit">Send ➤</button>
+  </form>
+  <div class="note">Demo version · Real AI integration is coming soon.</div>
+ </section>
+</main>
+
+<script>
+function choose(subject){
+ document.getElementById('subject').value=subject;
+ document.getElementById('question').focus();
+}
+document.getElementById('form').addEventListener('submit',function(e){
+ e.preventDefault();
+ const input=document.getElementById('question');
+ const messages=document.getElementById('messages');
+ const question=input.value.trim();
+ if(!question)return;
+
+ const user=document.createElement('div');
+ user.className='message user';
+ user.textContent=question;
+ messages.appendChild(user);
+
+ const reply=document.createElement('div');
+ reply.className='message ai';
+ reply.textContent='Thanks for your question about '+document.getElementById('subject').value+'! This is currently a demonstration. Real AI-powered answers will be available after AI integration.';
+ messages.appendChild(reply);
+
+ input.value='';
+ messages.scrollTop=messages.scrollHeight;
+});
+</script>
 </body>
 </html>
